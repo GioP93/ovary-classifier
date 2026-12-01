@@ -22,7 +22,7 @@
 
   // ---- plot (layout follows Frank's 1000 x 800 ggplot) ----
   var NS = 'http://www.w3.org/2000/svg';
-  var COLS = ['#F8766D', '#A3A500', '#00BF7D', '#00B0F6', '#E76BF3'];
+  var COLS = ['#790033', '#dc002e', '#d08a1e', '#2a7f62', '#3b6ea8']; // VBM maroon and red, then ochre, green, blue
   var W = 1000, H = 800, L = 77, R = 993, T = 17, B = 750;
   var X0 = -2.25, X1 = 47.25, Y0 = -5, Y1 = 105;
   function sx(x) { return L + (x - X0) / (X1 - X0) * (R - L); }
@@ -37,37 +37,38 @@
     var tv = val('TubeVar'), dv = val('DayVar'), nt = $('#Ntube').value;
     var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H });
     svg.appendChild(el('rect', { x: 0, y: 0, width: W, height: H, fill: '#fff' }));
+    [0, 20, 40, 60, 80, 100].forEach(function (y) { svg.appendChild(el('line', { x1: L, x2: R, y1: sy(y), y2: sy(y), stroke: '#efeadf', 'stroke-width': 1 })); });
     [15, 20, 25, 30].forEach(function (x) {
-      svg.appendChild(el('line', { x1: sx(x), x2: sx(x), y1: T, y2: B, stroke: '#000', 'stroke-width': 1, 'stroke-dasharray': '5 5' }));
+      svg.appendChild(el('line', { x1: sx(x), x2: sx(x), y1: T, y2: B, stroke: '#8a7f73', 'stroke-width': 1.2, 'stroke-dasharray': '6 6' }));
     });
-    svg.appendChild(el('line', { x1: L, x2: R, y1: sy(80), y2: sy(80), stroke: '#FF0000', 'stroke-width': 1, 'stroke-dasharray': '5 5' }));
+    svg.appendChild(el('line', { x1: L, x2: R, y1: sy(80), y2: sy(80), stroke: '#dc002e', 'stroke-width': 1.5, 'stroke-dasharray': '6 6' }));
     for (var d = 1; d <= 5; d++) {
       var ys = GRID[tv + '|' + dv + '|' + nt + '|' + d];
       if (!ys) continue;
       var pts = ys.map(function (y, i) { return sx(DIFFS[i]).toFixed(1) + ',' + sy(y).toFixed(1); }).join(' ');
-      var line = el('polyline', { points: pts, fill: 'none', stroke: COLS[d - 1], 'stroke-width': 1.2 });
+      var line = el('polyline', { points: pts, fill: 'none', stroke: COLS[d - 1], 'stroke-width': 3, 'stroke-linejoin': 'round' });
       line.appendChild(el('title', {}, d + (d === 1 ? ' day' : ' days') + ': ' +
         ys.map(function (y, i) { return DIFFS[i] + '% difference, ' + y + '% power'; }).join('; ')));
       svg.appendChild(line);
     }
-    svg.appendChild(el('line', { x1: L, x2: L, y1: T, y2: B, stroke: '#000', 'stroke-width': 1.3 }));
-    svg.appendChild(el('line', { x1: L, x2: R, y1: B, y2: B, stroke: '#000', 'stroke-width': 1.3 }));
+    svg.appendChild(el('line', { x1: L, x2: L, y1: T, y2: B, stroke: '#5a5048', 'stroke-width': 1.3 }));
+    svg.appendChild(el('line', { x1: L, x2: R, y1: B, y2: B, stroke: '#5a5048', 'stroke-width': 1.3 }));
     [0, 20, 40, 60, 80, 100].forEach(function (y) {
       svg.appendChild(el('line', { x1: L - 6, x2: L, y1: sy(y), y2: sy(y), stroke: '#333', 'stroke-width': 1.2 }));
-      svg.appendChild(el('text', { x: L - 9, y: sy(y) + 6, 'text-anchor': 'end', 'font-size': 17, fill: '#4d4d4d' }, y));
+      svg.appendChild(el('text', { x: L - 9, y: sy(y) + 6, 'text-anchor': 'end', 'font-size': 17, fill: '#5a5048' }, y));
     });
     [0, 10, 20, 30, 40].forEach(function (x) {
       svg.appendChild(el('line', { x1: sx(x), x2: sx(x), y1: B, y2: B + 6, stroke: '#333', 'stroke-width': 1.2 }));
-      svg.appendChild(el('text', { x: sx(x), y: B + 25, 'text-anchor': 'middle', 'font-size': 17, fill: '#4d4d4d' }, x));
+      svg.appendChild(el('text', { x: sx(x), y: B + 25, 'text-anchor': 'middle', 'font-size': 17, fill: '#5a5048' }, x));
     });
-    svg.appendChild(el('text', { x: (L + R) / 2, y: B + 46, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 700 }, 'Mortality Difference (%)'));
-    svg.appendChild(el('text', { x: 0, y: 0, transform: 'translate(22,' + (T + B) / 2 + ') rotate(-90)', 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 700 }, 'Power (%)'));
-    var lx = 700, ly = 533;
-    svg.appendChild(el('rect', { x: lx, y: ly, width: 223, height: 142, fill: '#fff', stroke: '#000', 'stroke-width': 1 }));
-    svg.appendChild(el('text', { x: lx + 6, y: ly + 24, 'font-size': 19 }, 'Number of testing days'));
+    svg.appendChild(el('text', { x: (L + R) / 2, y: B + 46, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 600, fill: '#790033' }, 'Mortality Difference (%)'));
+    svg.appendChild(el('text', { x: 0, y: 0, transform: 'translate(22,' + (T + B) / 2 + ') rotate(-90)', 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 600, fill: '#790033' }, 'Power (%)'));
+    var lx = 715, ly = 533;
+    svg.appendChild(el('rect', { x: lx, y: ly, width: 250, height: 142, fill: '#fff', stroke: '#d9d2c7', 'stroke-width': 1.5, rx: 8 }));
+    svg.appendChild(el('text', { x: lx + 6, y: ly + 24, 'font-size': 18, 'font-weight': 600, fill: '#790033' }, 'Number of testing days'));
     for (var i = 0; i < 5; i++) {
       var yy = ly + 46 + i * 20;
-      svg.appendChild(el('line', { x1: lx + 8, x2: lx + 24, y1: yy, y2: yy, stroke: COLS[i], 'stroke-width': 1.2 }));
+      svg.appendChild(el('line', { x1: lx + 8, x2: lx + 24, y1: yy, y2: yy, stroke: COLS[i], 'stroke-width': 3 }));
       svg.appendChild(el('text', { x: lx + 32, y: yy + 6, 'font-size': 17 }, i + 1));
     }
     var box = $('#line'); box.innerHTML = ''; box.appendChild(svg);
