@@ -20,6 +20,13 @@ Power is the share of simulations with p < α. The page also reports the mean es
 
 Unlike the v1.7 "SD_test" script, which fixes mortality at 90% vs 92%, users choose both mortalities, the number of mosquitoes per tube and the significance level.
 
+## Simple version (`simple/`)
+
+`simple/` reproduces Frank Mechan's own app (https://fmechan1.shinyapps.io/who_power_designapp/): the same eight sections, text, inputs, plot and sample-size table. It is a static page with no server:
+
+- The power simulator plot uses `simple/data.js`, precomputed with `powercalc.js` (control 50%, mortality differences 0 to 45% in steps of 2.5, 25 mosquitoes per tube, 10,000 simulations per point) for every combination offered (within-day SD 0.15 to 0.30, between-day SD 0.40 to 0.80, 4 to 10 tubes, 1 to 5 days). Values can differ from Frank's by simulation error (about ±1 percentage point).
+- The sample-size table uses the results shown by Frank's app for each combination of inputs, so it matches it exactly.
+
 ## Checks against the R code
 
 - GLM p-values: 300 random datasets (2–10 tubes per group). JavaScript and R `glm` + `anova` agree to within 1.1e-5, the difference being R's IRLS tolerance, with identical significance calls. Edge cases with 100% mortality also match.

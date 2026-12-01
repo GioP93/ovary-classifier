@@ -3,277 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WHO Tube Power Calculator (Simple)</title>
-<meta name="description" content="Estimate the statistical power of a WHO tube bioassay design by simulation. Based on the I2I / LSTM calculator by Frank Mechan.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../../assets/vbm-theme.css">
+<title>WHO Tube Assay Power calculator</title>
+<meta name="description" content="WHO Tube Assay power calculator by Frank Mechan, Innovation to Impact (I2I), Liverpool School of Tropical Medicine.">
 <style>
-  :root { --grid: #e9e4d6; --ref: #8a6d1d; --chart: var(--vbm-maroon); --note-bg: #ffffff; --note-border: var(--vbm-sand); }
-  .vbm-main { max-width: 960px; }
-  h1 { font-size: 1.75rem; margin: 0 0 6px; }
-  h2 { font-size: 1.05rem; margin: 0 0 10px; }
-  .sub { color: var(--muted); margin: 0 0 20px; }
-  .grid { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 20px; }
-  @media (max-width: 720px) { .grid { grid-template-columns: minmax(0, 1fr); } }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0; }
-  fieldset { border: 0; padding: 0; margin: 0 0 14px; }
-  legend { font-weight: 600; font-size: .9rem; margin-bottom: 6px; padding: 0; }
-  label { display: block; font-size: .88rem; color: var(--muted); margin: 8px 0 2px; }
-  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  input, select { width: 100%; font: inherit; color: var(--text); background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
-  input:focus, select:focus, button:focus-visible { outline: 2px solid var(--vbm-maroon); outline-offset: 1px; }
-  .hint { font-size: .8rem; color: var(--muted); margin-top: 2px; }
-  button { font: inherit; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); border-radius: 8px; padding: 9px 14px; cursor: pointer; width: 100%; font-weight: 600; }
-  button:disabled { opacity: .6; cursor: default; }
-  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
-  @media (max-width: 480px) { .stats { grid-template-columns: minmax(0, 1fr); } }
-  .stat { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-  .stat .k { font-size: .8rem; color: var(--muted); }
-  .stat .v { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .stat .v.small { font-size: 1.05rem; padding-top: 6px; }
-  .status { font-size: .88rem; color: var(--muted); min-height: 1.4em; margin: 6px 0; }
-  .chart-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
-  .chart-head select { width: auto; }
-  .chart { position: relative; }
-  svg { display: block; width: 100%; height: auto; overflow: visible; }
-  svg text { fill: var(--muted); font-size: 12px; }
-  .tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: .82rem; box-shadow: 0 2px 8px rgba(0,0,0,.12); white-space: nowrap; display: none; }
-  details { margin-top: 10px; font-size: .9rem; }
-  summary { cursor: pointer; color: var(--vbm-maroon); }
-  table { border-collapse: collapse; width: 100%; font-size: .88rem; margin-top: 6px; font-variant-numeric: tabular-nums; }
-  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--border); }
-  .note { background: var(--note-bg); border: 1px solid var(--note-border); border-radius: 10px; padding: 12px 14px; font-size: .9rem; margin-top: 20px; }
-  .note p { margin: 0 0 8px; } .note p:last-child { margin: 0; }
-  .i2i-brand { display: block; padding-left: 16px; border-left: 1px solid var(--vbm-sand); }
-  .i2i-brand img { display: block; height: 54px; width: auto; }
-  .vbm-header nav a.vbm-btn { white-space: nowrap; }
-  @media (max-width: 560px) { .i2i-brand { padding-left: 10px; } .i2i-brand img { height: 42px; } .vbm-header-inner { gap: 10px; } }
-  .credit { margin-top: 24px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 14px; }
+  :root { --navy: #143c5d; --green: #a7c048; --text: rgb(25,25,25); }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--text); background: #fff; font: 400 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif; }
+  .container-fluid { padding: 0 12px; }
+  h1, h2, h4 { font-weight: 500; line-height: 1.2; }
+  h1 { font-size: 40px; margin: 24px 0 8px; }
+  h2 { font-size: 32px; margin: 0 0 8px; }
+  h4 { font-size: 24px; margin: 16px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--navy); }
+  .row { display: flex; flex-wrap: wrap; margin: 0 -12px; }
+  .row > * { padding: 0 12px; min-width: 0; }
+  .col-sm-3 { flex: 0 0 25%; max-width: 25%; }
+  .col-sm-9 { flex: 0 0 75%; max-width: 75%; }
+  .col-sm-4 { flex: 0 0 33.333%; max-width: 33.333%; }
+  .row > .well { background: rgba(0,0,0,.03); border: .8px solid rgba(0,0,0,.176); border-radius: 6px; padding: 16px; align-self: flex-start; }
+  .nav { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .nav-link { display: block; padding: 8px 16px; border-radius: 6px; color: var(--navy); text-decoration: none; }
+  .nav-link:hover { color: #0f2d46; }
+  .nav-link.active { background: var(--navy); color: #fff; }
+  .tab-pane { display: none; } .tab-pane.active { display: block; }
+  .control-label { display: inline-block; font-size: 21px; line-height: 31.5px; margin: 0 0 8px; }
+  .radio label { font-size: 21px; line-height: 31.5px; cursor: pointer; }
+  .radio input { width: 1em; height: 1em; margin: 0 .25em 0 0; vertical-align: -.1em; accent-color: var(--navy); }
+  .form-group { margin-bottom: 16px; }
+  .slider { position: relative; padding-top: 28px; max-width: 360px; }
+  .slider output { position: absolute; top: 0; left: 0; transform: translateX(-50%); background: var(--navy); color: #fff; font-size: 11px; line-height: 1.333; padding: 1px 4px; border-radius: 4px; }
+  .slider input[type=range] { width: 100%; accent-color: var(--navy); margin: 0; }
+  .ticks { display: flex; justify-content: space-between; font-size: 11px; color: #333; padding: 0 6px; }
+  #AnswerTable table { border-collapse: collapse; width: auto; font-size: 24px; font-weight: 500; margin: 0 0 16px; }
+  #AnswerTable th { text-align: left; font-weight: 700; padding: 5px 12px; border-bottom: 2px solid rgb(178,178,178); }
+  #AnswerTable td { padding: 5px 12px; border-top: 1px solid rgb(222,226,230); }
+  .plot { max-width: 1000px; }
+  .plot svg { display: block; width: 100%; height: auto; font-family: Helvetica, Arial, sans-serif; }
+  #AnswerTable .msg { color: rgb(140,140,140); font-size: 24px; }
+  .credit { margin: 40px 0 24px; font-size: 14px; color: #555; border-top: 1px solid #ddd; padding-top: 12px; }
+  @media (max-width: 767px) {
+    .col-sm-3, .col-sm-9, .col-sm-4 { flex: 0 0 100%; max-width: 100%; }
+    .row > .well { margin: 0 12px 16px; flex-basis: calc(100% - 24px); max-width: calc(100% - 24px); }
+    h1 strong { font-size: 30px !important; }
+    p[style*="font-size"], strong[style*="font-size"] { font-size: 18px !important; }
+  }
 </style>
 </head>
 <body>
-<header class="vbm-header">
-  <div class="vbm-header-inner">
-    <a class="vbm-brand" href="https://vectorbiologymethods.co.uk/">
-      <img src="https://vectorbiologymethods.co.uk/wp-content/uploads/2022/05/good-labratory-practice-1.svg" alt="">
-      <span>Vector Biology<br>Methods</span>
-    </a>
-    <a class="i2i-brand" href="https://innovationtoimpact.org/" target="_blank" rel="noopener" title="Innovation to Impact (I2I)">
-      <img src="../../assets/i2i-logo.svg" alt="Innovation to Impact (I2I) logo">
-    </a>
-    <nav>
-      <a href="https://vectorbiologymethods.co.uk/">Home</a>
-      <a href="../">Full calculator</a>
-      <a href="../../">Ovary fertility classifier</a>
-      <a class="vbm-btn" href="https://vectorbiologymethods.co.uk/contact/">Contact us</a>
-    </nav>
-  </div>
-</header>
-<main class="vbm-main">
-  <h1>WHO tube bioassay power calculator: simple version</h1>
-  <p class="sub">An Innovation to Impact (I2I) tool. Estimate how likely a WHO tube test design is to detect a given difference in mortality between two groups, allowing for tube-to-tube and day-to-day variation.</p>
-  <p class="sub" style="margin-top:-12px">This simple version offers only the settings covered by Frank Mechan's original analysis: 25 mosquitoes per tube, 4 to 10 tubes per group, 1 to 5 testing days and the reference range of variability. For other designs, use the <a href="../">full calculator</a>.</p>
-
-  <div class="grid">
-    <form class="card" id="form" autocomplete="off">
-      <fieldset>
-        <legend>Mortality to detect</legend>
-        <label for="control">Group A mortality</label>
-        <select id="control"><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90" selected>90%</option><option value="95">95%</option></select>
-        <label for="diff">Difference to detect (group B higher)</label>
-        <select id="diff"><option value="2.5">2.5 percentage points</option><option value="5" selected>5 percentage points</option><option value="7.5">7.5 percentage points</option><option value="10">10 percentage points</option><option value="12.5">12.5 percentage points</option><option value="15">15 percentage points</option></select>
-      </fieldset>
-      <fieldset>
-        <legend>Design</legend>
-        <div class="row2">
-          <div><label for="tubes">Tubes per group</label><select id="tubes"><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></div>
-          <div><label for="days">Testing days</label><select id="days"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
-        </div>
-        <div class="hint">25 mosquitoes per tube.</div>
-      </fieldset>
-      <fieldset>
-        <legend>Variability (logit scale)</legend>
-        <div class="row2">
-          <div><label for="within">Within-day SD</label><select id="within"><option value="0.15">0.15</option><option value="0.20" selected>0.20</option><option value="0.25">0.25</option><option value="0.30">0.30</option></select></div>
-          <div><label for="between">Between-day SD</label><select id="between"><option value="0.40">0.40</option><option value="0.50">0.50</option><option value="0.60">0.60</option><option value="0.70">0.70</option><option value="0.80" selected>0.80</option></select></div>
-        </div>
-      </fieldset>
-      <input type="hidden" id="mosq" value="25"><input type="hidden" id="nsims" value="2000"><input type="hidden" id="alpha" value="0.05">
-      <button type="submit" id="run">Calculate power</button>
-      <div class="status" id="status" role="status" aria-live="polite"></div>
-    </form>
-
-    <section class="card" aria-labelledby="res-h">
-      <h2 id="res-h">Results</h2>
-      <div class="stats">
-        <div class="stat"><div class="k">Power</div><div class="v" id="power">–</div></div>
-        <div class="stat"><div class="k">Mean estimated difference</div><div class="v" id="meandiff">–</div></div>
-        <div class="stat"><div class="k">Tubes per group on each day</div><div class="v small" id="alloc">–</div></div>
-      </div>
-
-      <div class="chart-head">
-        <h2 id="chart-title" style="margin:0;font-size:1rem">Power by number of tubes per group</h2>
-        <label style="margin:0">Curve over
-          <select id="xaxis" aria-label="Curve over">
-            <option value="tubes" selected>tubes per group</option>
-            <option value="days">testing days</option>
-            <option value="diff">group B mortality</option>
-          </select>
-        </label>
-      </div>
-      <div class="chart" id="chart"><svg id="svg" viewBox="0 0 560 300" role="img" aria-labelledby="chart-title"></svg><div class="tip" id="tip"></div></div>
-      <details><summary>Show as table</summary><table id="tbl"><thead><tr><th id="tbl-x">Tubes per group</th><th>Power</th></tr></thead><tbody></tbody></table></details>
-    </section>
-  </div>
-
-  <div class="note">
-    <p><b>How it works.</b> Each simulated experiment puts the chosen number of tubes in each group, spread as evenly as possible over the testing days. Mortality in each tube varies randomly on the logit scale with a day effect (between-day SD) and a tube effect (within-day SD). Dead mosquitoes are then drawn from a binomial distribution. A quasibinomial GLM tests for a difference between the groups. <b>Power</b> is the share of simulated experiments where that test is significant. A design is usually considered adequately powered at 80% or more.</p>
-    <p><b>Results vary slightly between runs</b> because they come from random simulation (2,000 simulated experiments for each point).</p>
-    <p>The tube effect is shared by each pair of group A and group B tubes run together, and pairs are kept on the same day, as in the original script.</p>
-  </div>
-
-  <div class="credit">
-    Method and original R code: Frank Mechan, <a href="https://innovationtoimpact.org/" target="_blank" rel="noopener">Innovation to Impact (I2I)</a>, Liverpool School of Tropical Medicine.
-    Source and example data: <a href="https://github.com/i2i-Data-Repository/WHO-Tube-Bioassay" target="_blank" rel="noopener">github.com/i2i-Data-Repository/WHO-Tube-Bioassay</a>.
-    This page is a JavaScript version of that script (v1.7) and was checked against the R code. Described in Mechan <i>et al.</i> (2024) <a href="https://doi.org/10.12688/gatesopenres.16123.1" target="_blank" rel="noopener"><i>Gates Open Research</i> 8:96</a>. Released under the <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPL-3.0</a>.
-  </div>
-</main>
-<footer class="vbm-footer">
-  <div class="vbm-footer-inner">
-    <p>Our work is supported by IVCC – through funding from the Gates Foundation and UK International Development – and by the European Union. The Vector Biology Methods group is hosted at the Liverpool School of Tropical Medicine.</p>
-    <p style="text-align:right">© 2026 Vector Biology Methods<br><a href="https://vectorbiologymethods.co.uk/">vectorbiologymethods.co.uk</a></p>
-  </div>
-</footer>
-
-<script src="../powercalc.js"></script>
-<script>
-(function () {
-  'use strict';
-  const $ = (id) => document.getElementById(id);
-  const svg = $('svg'), tip = $('tip'), NS = 'http://www.w3.org/2000/svg';
-  let W = 560, H = 300; const M = { l: 48, r: 16, t: 14, b: 40 };
-  let busy = false, lastCurve = null, lastMain = null;
-
-  function read() {
-    const num = (id) => parseFloat($(id).value);
-    const o = {
-      control: num('control') / 100, treatment: Math.min(99, num('control') + num('diff')) / 100,
-      tubes: Math.round(num('tubes')), days: Math.round(num('days')), mosquitoes: Math.round(num('mosq')),
-      withinSD: num('within'), betweenSD: num('between'), nsims: parseInt($('nsims').value, 10), alpha: parseFloat($('alpha').value)
-    };
-    const bad = [];
-    if (!(o.control > 0 && o.control < 1) || !(o.treatment > 0 && o.treatment < 1)) bad.push('mortality must be between 1% and 99%');
-    if (!(o.tubes >= 2 && o.tubes <= 20)) bad.push('tubes per group must be 2 to 20');
-    if (!(o.days >= 1 && o.days <= 7)) bad.push('testing days must be 1 to 7');
-    if (o.days > o.tubes) bad.push('testing days cannot exceed tubes per group');
-    if (o.treatment >= 0.99) bad.push('group A mortality plus the difference must be below 99%');
-    if (!(o.mosquitoes >= 5 && o.mosquitoes <= 50)) bad.push('mosquitoes per tube must be 5 to 50');
-    if (!(o.withinSD >= 0) || !(o.betweenSD >= 0)) bad.push('SDs must be zero or more');
-    return { o: o, bad: bad };
-  }
-
-  const pct = (x, d) => (x * 100).toFixed(d == null ? 0 : d) + '%';
-  const nextFrame = () => new Promise((r) => setTimeout(r, 0));
-
-  function curvePoints(o, mode) {
-    if (mode === 'tubes') {
-      const pts = []; for (let t = Math.max(4, o.days); t <= 10; t++) pts.push({ x: t, opts: Object.assign({}, o, { tubes: t }) });
-      return { pts: pts, xlab: 'Tubes per group', fmt: (x) => String(x) };
-    }
-    if (mode === 'days') {
-      const pts = []; for (let d = 1; d <= Math.min(5, o.tubes); d++) pts.push({ x: d, opts: Object.assign({}, o, { days: d }) });
-      return { pts: pts, xlab: 'Testing days', fmt: (x) => String(x) };
-    }
-    const c0 = Math.round(o.control * 1000) / 10, pts = [];
-    for (let m = c0 + 2.5; m <= 98.5; m += 2.5) pts.push({ x: Math.round(m * 10) / 10, opts: Object.assign({}, o, { treatment: m / 100 }) });
-    return { pts: pts, xlab: 'Group B mortality (%), group A fixed at ' + pct(o.control, 1).replace('.0%', '%'), fmt: (x) => x + '%' };
-  }
-
-  async function run() {
-    if (busy) return;
-    const r = read();
-    if (r.bad.length) { $('status').textContent = 'Please check: ' + r.bad.join('; ') + '.'; return; }
-    busy = true; $('run').disabled = true;
-    const o = r.o, t0 = performance.now();
-    $('status').textContent = 'Simulating…'; await nextFrame();
-    const main = WHOTubePower.simulate(o);
-    lastMain = { key: JSON.stringify(o), power: main.power };
-    $('power').textContent = pct(main.power);
-    $('meandiff').textContent = (main.meanDiff >= 0 ? '+' : '') + (main.meanDiff * 100).toFixed(1) + ' pts';
-    $('alloc').textContent = main.tubesPerDay.join(' + ');
-    await drawCurve(o, $('xaxis').value, main.power);
-    $('status').textContent = 'Done in ' + ((performance.now() - t0) / 1000).toFixed(1) + ' s (' + o.nsims.toLocaleString() + ' simulations per point).';
-    busy = false; $('run').disabled = false;
-  }
-
-  async function drawCurve(o, mode, currentPower) {
-    const c = curvePoints(o, mode);
-    const titles = { tubes: 'Power by number of tubes per group', days: 'Power by number of testing days', diff: 'Power by group B mortality' };
-    $('chart-title').textContent = titles[mode];
-    const current = mode === 'tubes' ? o.tubes : mode === 'days' ? o.days : Math.round(o.treatment * 1000) / 10;
-    if (currentPower == null) currentPower = WHOTubePower.simulate(o).power;
-    for (let i = 0; i < c.pts.length; i++) {
-      $('status').textContent = 'Building curve… ' + (i + 1) + ' of ' + c.pts.length; await nextFrame();
-      c.pts[i].y = c.pts[i].x === current ? currentPower : WHOTubePower.simulate(c.pts[i].opts).power;
-    }
-    lastCurve = { c: c, current: current };
-    render();
-  }
-
-  function el(name, attrs, parent) { const e = document.createElementNS(NS, name); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
-
-  function render() {
-    if (!lastCurve) return;
-    const c = lastCurve.c, pts = c.pts, cs = getComputedStyle(document.documentElement);
-    const col = (v) => cs.getPropertyValue(v).trim();
-    W = Math.max(300, Math.round(svg.parentNode.clientWidth || 560)); H = Math.round(Math.min(320, Math.max(240, W * 0.55)));
-    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    svg.innerHTML = '';
-    const x0 = pts[0].x, x1 = pts[pts.length - 1].x;
-    const sx = (x) => M.l + (x1 === x0 ? 0.5 : (x - x0) / (x1 - x0)) * (W - M.l - M.r);
-    const sy = (y) => H - M.b - y * (H - M.t - M.b);
-    [0, 0.2, 0.4, 0.6, 0.8, 1].forEach((g) => {
-      el('line', { x1: M.l, x2: W - M.r, y1: sy(g), y2: sy(g), stroke: col('--grid'), 'stroke-width': 1 });
-      const t = el('text', { x: M.l - 8, y: sy(g) + 4, 'text-anchor': 'end' }); t.textContent = (g * 100) + '%';
-    });
-    el('line', { x1: M.l, x2: W - M.r, y1: sy(0.8), y2: sy(0.8), stroke: col('--ref'), 'stroke-width': 1.5, 'stroke-dasharray': '5 4' });
-    const rl = el('text', { x: W - M.r, y: sy(0.8) - 6, 'text-anchor': 'end' }); rl.textContent = '80% power'; rl.style.fill = col('--ref');
-    const every = Math.ceil(pts.length / 10);
-    pts.forEach((p, i) => { if (i % every === 0 || i === pts.length - 1) { const t = el('text', { x: sx(p.x), y: H - M.b + 18, 'text-anchor': 'middle' }); t.textContent = c.fmt(p.x); } });
-    const xl = el('text', { x: (M.l + W - M.r) / 2, y: H - 4, 'text-anchor': 'middle' }); xl.textContent = c.xlab;
-    el('path', { d: pts.map((p, i) => (i ? 'L' : 'M') + sx(p.x).toFixed(1) + ' ' + sy(p.y).toFixed(1)).join(' '), fill: 'none', stroke: col('--chart'), 'stroke-width': 2, 'stroke-linejoin': 'round' });
-    pts.forEach((p) => {
-      const cur = p.x === lastCurve.current;
-      el('circle', { cx: sx(p.x), cy: sy(p.y), r: cur ? 6 : 4, fill: cur ? col('--chart') : col('--surface'), stroke: col('--chart'), 'stroke-width': 2 });
-      if (cur) { const ax = sx(p.x), anc = ax < M.l + 20 ? 'start' : ax > W - M.r - 20 ? 'end' : 'middle'; const t = el('text', { x: anc === 'start' ? ax - 4 : anc === 'end' ? ax + 4 : ax, y: sy(p.y) - 12, 'text-anchor': anc }); t.textContent = pct(p.y); t.style.fill = col('--text'); t.style.fontWeight = '600'; }
-      const hit = el('rect', { x: sx(p.x) - 14, y: M.t, width: 28, height: H - M.t - M.b, fill: 'transparent' });
-      const show = () => {
-        const box = svg.getBoundingClientRect(), k = box.width / W;
-        tip.innerHTML = '<b>' + c.xlab.split(' (')[0].split(',')[0] + ':</b> ' + c.fmt(p.x) + '<br><b>Power:</b> ' + pct(p.y);
-        tip.style.display = 'block';
-        const left = Math.min(Math.max(sx(p.x) * k - tip.offsetWidth / 2, 0), box.width - tip.offsetWidth);
-        tip.style.left = left + 'px'; tip.style.top = Math.max(sy(p.y) * k - tip.offsetHeight - 12, 0) + 'px';
-      };
-      hit.addEventListener('mouseenter', show); hit.addEventListener('touchstart', show, { passive: true });
-      hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
-    });
-    $('tbl-x').textContent = c.xlab.split(',')[0];
-    $('tbl').querySelector('tbody').innerHTML = pts.map((p) => '<tr><td>' + c.fmt(p.x) + '</td><td>' + pct(p.y) + '</td></tr>').join('');
-  }
-
-  $('form').addEventListener('submit', (e) => { e.preventDefault(); run(); });
-  $('xaxis').addEventListener('change', async () => {
-    const r = read(); if (r.bad.length || busy) return;
-    busy = true; $('run').disabled = true; const t0 = performance.now();
-    await drawCurve(r.o, $('xaxis').value, lastMain && lastMain.key === JSON.stringify(r.o) ? lastMain.power : null);
-    $('status').textContent = 'Done in ' + ((performance.now() - t0) / 1000).toFixed(1) + ' s.';
-    busy = false; $('run').disabled = false;
-  });
-  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
-  run();
-})();
-</script>
+<div class="container-fluid">
+<h2></h2><h1 align="center"> <strong style="font-size:40px;font-family:Helvetica;color:#143c5d">WHO Tube Assay</strong> </h1>
+<h2></h2><h1 align="center"> <strong style="font-size:40px;font-family:Helvetica;color:#143c5d">Power calculator</strong> </h1>
+<p align="center"> <img src="../../assets/i2i-logo.svg" alt="I2I logo" width="328" height="277" style="max-width:100%;height:auto;"> </p>
+<div class="row">
+<div class="col-sm-3 well"><ul class="nav nav-pills nav-stacked"><li class="navbar-brand">Menu:</li><li class="nav-item"><a href="#tab-0" class="nav-link active" data-tab="0">1. Overview</a></li><li class="nav-item"><a href="#tab-1" class="nav-link" data-tab="1">2. Aims of this project</a></li><li class="nav-item"><a href="#tab-2" class="nav-link" data-tab="2">3. Key takeaways</a></li><li class="nav-item"><a href="#tab-3" class="nav-link" data-tab="3">4. Interactive power simulator</a></li><li class="nav-item"><a href="#tab-4" class="nav-link" data-tab="4">5. Interactive sample size calculator</a></li><li class="nav-item"><a href="#tab-5" class="nav-link" data-tab="5">6. Discussion</a></li><li class="nav-item"><a href="#tab-6" class="nav-link" data-tab="6">7. Methods</a></li><li class="nav-item"><a href="#tab-7" class="nav-link" data-tab="7">8. About</a></li></ul></div>
+<div class="col-sm-9"><div class="tab-content">
+<div class="tab-pane active" id="tab-0" role="tabpanel"><h1> <strong style="font-size:34px; color:#a7c048">1. Overview</strong> </h1> <br> <br> <p style="font-size:23px;">The purpose of this project is to develop a sample size framework for investigating differences between insecticide treatments in WHO Tube assays, with a particular focus on PBO synergism. </p> <p style="font-size:23px;">While typically sample sizes are determined prior to a study to reliably detect a given effect size, current WHO guidance fixes the sample size of this synergism assay to four tubes of each treatment (‘4x4’). This pre-determined sample size limits the effect size that can be reliably detected. Consequently, experimental setups may not be powered to detect smaller differences in mortality between treatments and is at risk of exaggerating the magnitude of comparisons that are found to be significant (the lesser known risk of underpowered studies). A better understanding of the power of this 4x4 setup to detect differences between treatments is needed. General rules-of-thumb are required for what effect sizes can be reliably interpreted as a true effect, ideally in the form of a ‘threshold’ where only a mortality difference larger than a pre-defined amount is considered indicative of synergism. Additionally, while it would be ideal if all bioassays were conducted simultaneously on the same day, in practice assays may be spread over multiple days thus introducing a between-day variation which must be accounted when assessing power and setting appropriate synergism thresholds.</p> <p style="font-size:23px;">To identify a suitable threshold for synergism requires a power analysis in reverse, where the probability of detecting a range of effect sizes is quantified across different hypothetical experimental designs (i.e. sample sizes). However, power analysis requires assumptions about variance between replicates (here the separate tubes for each treatment). Given reasonable assumptions about variance, the minimum difference in mortality that can be reliably detected can be outlined for a standard 4x4 Tube assay. </p> <br> <br> <br></div>
+<div class="tab-pane" id="tab-1" role="tabpanel"><h1> <strong style="font-size:34px; color:#a7c048">2. Aims of this project</strong> </h1> <br> <p style="font-size:23px;">• Identify the mortality difference that can be reliably detected (i.e. with 80% power) in a '4x4' WHO Tube experimental design</p> <p style="font-size:23px;">• Quantify the impact of within-day and between-day variance on mortality difference reliably detected</p> <p style="font-size:23px;">• Quantify the impact of increasing the number of tubes of each treatment on mortality difference reliably detected</p> <br> <br> <br></div>
+<div class="tab-pane" id="tab-2" role="tabpanel"><h1> <strong style="font-size:34px;color:#a7c048">3. Key takeaways</strong> </h1> <br> <p> <strong style="font-size:20px;">• A '4x4' design performed within a single day can reliably detect a 25% difference in mortality between treatments. </strong> </p> <p> <strong style="font-size:20px;">• Spreading assays over multiple days decreases power, raising the threshold by around 5%. </strong> </p> <p> <strong style="font-size:20px;">• The key loss of power from splitting assays multiple days is caused by the increase from one to two days, the effect of each additional day above two is small for practical purposes.</strong> </p> <p> <strong style="font-size:20px;">• Reliably detecting a 20% difference requires an experimental design beyond the '4x4', with five tubes of each treatment ('5x5') being performed on the same day.</strong> </p> <br> <p> <strong style="font-size:28px;color:#a7c048">Results in detail</strong> </p> <p style="font-size:25px;">Assuming a within-day SD of 0.2 and between-day SD of 0.5, as indicated by our experiments, a standard 4x4 WHO Tube assay comparing pyrethroid-only and pyrethroid+PBO can reliably detect a 25% difference if all tubes are exposed on the same day. However, increasing the sample size to five tubes of each treatment ('5x5') allows a 20% difference to be detected</p> <p style="font-size:25px;">Splitting exposures over multiple days reduces power. Increasing the number of days from one to two has the largest effect (as this introduces the between-day variability) but the difference between 2,3, and 4 days is small for practical purposes (increasing the minimum difference reliably detected with a '5x5' from to 20% to 24-26% depending on how many days). </p> <p style="font-size:25px;">As expected increasing the number of tubes of each treatment increases power, though the marginal gains of each additional tubes diminishes. The minimum number of tubes to detect a 15% difference is nine of each treatment ('9x9') if performed on the same day (or 18-19% if spread over multiple days).</p> <p style="font-size:25px;">[very rough rule of thumb: splitting over multiple days increases difference that can be reliably detected by ~5%]</p> <br> <br></div>
+<div class="tab-pane" id="tab-3" role="tabpanel"><h1> <strong style="font-size:34px;color:#a7c048">4. Interactive power simulator</strong> </h1> <br> <div class="row"> <div class="col-sm-4"><div class="form-group"><label class="control-label">Between day SD</label><div class="shiny-options-group"><div class="radio"><label><input type="radio" name="DayVar" value="0.4"> <span>0.40</span></label></div><div class="radio"><label><input type="radio" name="DayVar" value="0.5" checked> <span>0.50 (experimentally observed)</span></label></div><div class="radio"><label><input type="radio" name="DayVar" value="0.6"> <span>0.60</span></label></div><div class="radio"><label><input type="radio" name="DayVar" value="0.7"> <span>0.70</span></label></div><div class="radio"><label><input type="radio" name="DayVar" value="0.8"> <span>0.80</span></label></div></div></div></div> <div class="col-sm-4"><div class="form-group"><label class="control-label">Within day SD</label><div class="shiny-options-group"><div class="radio"><label><input type="radio" name="TubeVar" value="0.15"> <span>0.15</span></label></div><div class="radio"><label><input type="radio" name="TubeVar" value="0.2" checked> <span>0.20 (experimentally observed)</span></label></div><div class="radio"><label><input type="radio" name="TubeVar" value="0.25"> <span>0.25</span></label></div><div class="radio"><label><input type="radio" name="TubeVar" value="0.3"> <span>0.30</span></label></div></div></div></div> <div class="col-sm-4"> <div class="form-group"> <label class="control-label" for="Ntube">Number of tubes of each treatment:</label> <div class="slider"><output id="NtubeOut" for="Ntube">4</output><input type="range" id="Ntube" min="4" max="10" step="1" value="4"><div class="ticks"><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div></div> </div> </div> </div> <br> <br> <h4> <div id="line" class="plot" role="img" aria-label="Line chart of power against mortality difference, one line per number of testing days"></div> </h4> <br> <br> <p> <strong style="font-size:20px;color:#a7c048">Figure 1. Reactive plot of power to detect increases in mortality between treatments with WHO Tube assays.</strong> </p> <br> <br> <br></div>
+<div class="tab-pane" id="tab-4" role="tabpanel"><h1> <strong style="font-size:34px;color:#a7c048">5. Interactive sample size calculator</strong> </h1> <br> <p>This calculator can be used to determine the minimimal experimental design needed to reliably observe a given effect size (i.e. increase in mortality with PBO). The calculator takes a given set of assumptions about variance within and between days, then outputs a table with setups of tubes over days that achieve 80% power).</p> <div class="row"> <div class="col-sm-4"><div class="form-group"><label class="control-label">Within day SD</label><div class="shiny-options-group"><div class="radio"><label><input type="radio" name="CalcTubeVar" value="0.15"> <span>0.15</span></label></div><div class="radio"><label><input type="radio" name="CalcTubeVar" value="0.2" checked> <span>0.20 (experimentally observed)</span></label></div><div class="radio"><label><input type="radio" name="CalcTubeVar" value="0.25"> <span>0.25</span></label></div><div class="radio"><label><input type="radio" name="CalcTubeVar" value="0.3"> <span>0.30</span></label></div></div></div></div> <div class="col-sm-4"><div class="form-group"><label class="control-label">Between day SD</label><div class="shiny-options-group"><div class="radio"><label><input type="radio" name="CalcDayVar" value="0.4"> <span>0.40</span></label></div><div class="radio"><label><input type="radio" name="CalcDayVar" value="0.5" checked> <span>0.50 (experimentally observed)</span></label></div><div class="radio"><label><input type="radio" name="CalcDayVar" value="0.6"> <span>0.60</span></label></div><div class="radio"><label><input type="radio" name="CalcDayVar" value="0.7"> <span>0.70</span></label></div><div class="radio"><label><input type="radio" name="CalcDayVar" value="0.8"> <span>0.80</span></label></div></div></div></div> <div class="col-sm-4"><div class="form-group"><label class="control-label">Target Mortality Difference</label><div class="shiny-options-group"><div class="radio"><label><input type="radio" name="CalcTrueDiff" value="10"> <span>10%</span></label></div><div class="radio"><label><input type="radio" name="CalcTrueDiff" value="15"> <span>15%</span></label></div><div class="radio"><label><input type="radio" name="CalcTrueDiff" value="20"> <span>20%</span></label></div><div class="radio"><label><input type="radio" name="CalcTrueDiff" value="25" checked> <span>25%</span></label></div><div class="radio"><label><input type="radio" name="CalcTrueDiff" value="30"> <span>30%</span></label></div></div></div></div> </div> <br> <br> <h4> Table: Experimental designs that achieve 80% power <br> <br> <div id="AnswerTable"></div> </h4> <p>-------------------------------------------------------------------------------------------------------</p></div>
+<div class="tab-pane" id="tab-5" role="tabpanel"><h1> <strong style="font-size:34px;color:#a7c048">6. Discussion</strong> </h1> <br> <br> <p style="font-size:23px;">This simulation study (based on our extensive lab assays) shows that the largest reduction in power comes from the increase from one to two days, with the power lost from each additional day thereafter diminishing. Using a simulation approach, we have demonstrated that for a standard 4x4 design, given reasonable assumptions about variance, the practical threshold for detecting PBO synergism is a 25% difference in mortality if performed on a single day (or 30% if performed over multiple days). Reliably detecting effect sizes smaller than this is possible but requires a larger number of tubes, for example the minimum design to reliably detect a 20% difference requires five tubes of each ('5x5') to be performed on no more than a single day. The above designs are based on observed variance between tubes (0.20) and days (0.50), with a larger sample size being required if the variance was greater.</p> <p style="font-size:23px;">A common question that arises when discussing such thresholds for synergism is if a significant result from an underpowered study can be trusted. In short, it would be unwise to make decisions based on an underpowered experiment as typically the effect size observed would be an exaggeration of the true effect. Consequently, even when a sample size calculation is performed and adhered to, it may be wise to conducted a post-hoc calculation to confirm that the assumptions were met. </p> <br> <br> <br> <br> <br> <br> <br></div>
+<div class="tab-pane" id="tab-6" role="tabpanel"><h1> <strong style="font-size:34px;color:#a7c048">7. Methods</strong> </h1> <br> <br> <p> <strong style="font-size:25px;color:#a7c048">7.1. Inputs</strong> </p> <br> <p style="font-size:25px;">All inputs can be a single value but the software will accept a sequence with multiple values if provided. If multiple values are provided, then all possible combinations will be assessed</p> <br> <p style="font-size:21px;">• Number of tubes of each treatment</p> <p style="font-size:21px;">• Number of days which the experiment is spread over</p> <p style="font-size:21px;">• Variance within day</p> <p style="font-size:21px;">• Variance between days</p> <br> <br> <p> <strong style="font-size:25px;color:#a7c048">7.2. Outputs</strong> </p> <p style="font-size:23px;">By default, power will be assessed for effects sizes ranging from 0 to 50% increases in mortality. The output is a dataframe that shows the estimated power (for a given set of variance parameters) across these effect sizes, as shown in the example below. </p> <br> <p style="font-size:20px;">• Control: Proportion dead in pyrethroid-only group</p> <p style="font-size:20px;">• Treatment: Proportion dead in pyrethroid+PBO group</p> <p style="font-size:20px;">• Mean.Diff: Mean estimated difference in mortality between groups.</p> <p style="font-size:20px;">• Power: Proportion of comparisons that were statistically significant </p> <p style="font-size:20px;">• TubeVar: Variance within days</p> <p style="font-size:20px;">• DayVar: Variance between days </p> <p style="font-size:20px;">• Ntube: Number of tubes of each treatment</p> <p style="font-size:20px;">• Nday: Number of days the experiment is spread over</p> <p style="font-size:20px;">• True.Diff: True difference in mortality between groups</p> <p style="font-size:20px;">• Design: Notation for experimental design</p> <br> <p>Example output dataset</p> <img src="PBO_Example_Dataset.png" alt="Example output dataset" style="max-width:100%;height:auto;"> <br> <br> <p> <strong style="font-size:25px;color:#a7c048">7.3 How it works</strong> </p> <p style="font-size:25px;">TThis software assesses power to detect a difference between treatment groups by simulating a very large number of plausible datasets (10,000) where group means differ by a specified amount, In each individual instance performs a full analysis to assess if the difference was significantly different (p&lt;0.05). The effect sizes assessed range from 0% to 50% differences (in 1.25% increments). Broadly, as the mortality difference (effect size) gets larger, we would expect a larger proportion of analyses to report a significant difference (and vice versa). This is straightforward where only a ‘4x4’ design is assessed and the within and between day variation is always the same, however it is of interest to investigate how power to detect a mortality difference changes with larger sample sizes and different levels of variability. Generally, we would call an effect size reliably detectable when it can be detected in 80% of comparisons (i.e. 80% ‘power’).</p> <p style="font-size:25px;">Generally, more variation will reduce power. To represent the variability in outcomes of real-world experiments, the probability of death in each iteration of the simulation under different assumptions about within-day and between-day standard deviation. To implement this here, a normal distribution of possible adjustment values (with mean 0) for within-day and between-day is generated (using the variance values specified by the user) and on each iteration a random value is chosen from this distribution. These random values are then added to the probability of death of each group to create an individual dataset where mortality is higher or lower than the long-run mean. Across many simulations (n=10,000) we can quantify how changing variance impacts ther ability to detect a significant difference between two groups with a known ‘true’ mean.</p> <br> <br> <br> <br> <br></div>
+<div class="tab-pane" id="tab-7" role="tabpanel"><p> <strong style="font-size:34px;color:#a7c048">8. About this project</strong> </p> <br> <br> <p>Software developed by: Frank Mechan</p> <p>Lab and Development team: Giorgio Praulins, Daniel McDermott, David Weetman, Jeff Jones</p> <p style="font-size:23px;color:#a7c048">Project Lead: Rosemary Lees</p> <br> <br> <p>Contact for more information: frank.mechan@lstmed.ac.uk</p> <br> <p> <img src="../../assets/i2i-logo.svg" alt="I2I logo" width="328" height="277" style="max-width:100%;height:auto;"> </p></div>
+</div>
+<p class="credit">Software developed by Frank Mechan, Innovation to Impact (I2I), Liverpool School of Tropical Medicine. Mechan F <i>et al.</i> (2024) Power calculation for mosquito bioassays. <a href="https://doi.org/10.12688/gatesopenres.16123.1" target="_blank" rel="noopener"><i>Gates Open Research</i> 8:96</a>. Source code: <a href="https://github.com/i2i-Data-Repository/WHO-Tube-Bioassay" target="_blank" rel="noopener">github.com/i2i-Data-Repository/WHO-Tube-Bioassay</a>, released under the <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPL-3.0</a>.</p>
+</div>
+</div>
+</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
