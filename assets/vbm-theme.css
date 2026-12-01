@@ -1,0 +1,63 @@
+/* Shared look for tools hosted alongside vectorbiologymethods.co.uk.
+   Colours and type are taken from the Vector Biology Methods website.
+   Use with:
+     <link rel="preconnect" href="https://fonts.googleapis.com">
+     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
+     <link rel="stylesheet" href="../assets/vbm-theme.css">   (path relative to the page)
+   Page structure: <header class="vbm-header">…</header> <main class="vbm-main">…</main> <footer class="vbm-footer">…</footer>
+*/
+:root {
+  --vbm-cream: #f4f1de;      /* page background */
+  --vbm-maroon: #790033;     /* headings, nav, header rule, footer */
+  --vbm-red: #dc002e;        /* call-to-action buttons */
+  --vbm-red-dark: #b30026;
+  --vbm-ink: #000000;
+  --vbm-sand: #d9d2c7;       /* soft borders */
+  --vbm-card: #ffffff;
+  --vbm-muted: #5a5048;
+
+  --bg: var(--vbm-cream); --surface: var(--vbm-card); --border: var(--vbm-sand);
+  --text: var(--vbm-ink); --muted: var(--vbm-muted);
+  --accent: var(--vbm-red); --accent-ink: #ffffff; --heading: var(--vbm-maroon);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 400 17px/1.55 Montserrat, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+h1, h2, h3 { color: var(--heading); font-weight: 700; line-height: 1.2; }
+a { color: var(--vbm-maroon); }
+a:hover { color: var(--vbm-red); }
+
+/* Header */
+.vbm-header { background: var(--vbm-cream); border-bottom: 1.6px solid var(--vbm-maroon); }
+.vbm-header-inner { max-width: 1140px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 16px; }
+.vbm-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--vbm-maroon); }
+.vbm-brand img { width: 64px; height: 60px; object-fit: contain; display: block; }
+.vbm-brand span { font-weight: 700; font-size: 1.05rem; line-height: 1.15; }
+.vbm-header nav { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+.vbm-header nav a { color: var(--vbm-maroon); text-decoration: none; font-size: .95rem; }
+.vbm-header nav a.vbm-btn { color: #fff; }
+
+/* Buttons */
+.vbm-btn, button.primary { display: inline-block; background: var(--vbm-red); color: #fff; border: 1px solid var(--vbm-red);
+  border-radius: 7px; padding: 8px 24px 7px; font: 500 15px/1.4 Montserrat, system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.vbm-btn:hover, button.primary:hover:not(:disabled) { background: var(--vbm-red-dark); border-color: var(--vbm-red-dark); color: #fff; }
+
+/* Main column */
+.vbm-main { max-width: 900px; margin: 0 auto; padding: 28px 16px 48px; }
+
+/* Footer */
+.vbm-footer { background: var(--vbm-maroon); color: #fff; font-size: .8rem; line-height: 1.6; }
+.vbm-footer-inner { max-width: 1140px; margin: 0 auto; padding: 28px 16px; display: flex; gap: 24px 48px; flex-wrap: wrap; justify-content: space-between; }
+.vbm-footer-inner > * { flex: 1 1 320px; margin: 0; }
+.vbm-footer a { color: #fff; }
+.vbm-footer a:hover { color: var(--vbm-cream); }
+
+@media (max-width: 560px) {
+  .vbm-brand img { width: 48px; height: 46px; }
+  .vbm-brand span { font-size: .95rem; }
+  .vbm-header nav a:not(.vbm-btn) { display: none; }
+  .vbm-btn { padding: 7px 14px 6px; }
+}
