@@ -38,6 +38,10 @@ create table if not exists public.contributions (
 
 alter table public.contributions enable row level security;
 
+-- Needed when "Grant API access to new tables automatically" is off.
+grant usage on schema public to anon;
+grant insert on public.contributions to anon;
+
 drop policy if exists "anon can add contributions" on public.contributions;
 create policy "anon can add contributions" on public.contributions
   for insert to anon with check (consent);
