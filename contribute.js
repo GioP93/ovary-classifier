@@ -4,6 +4,7 @@
   const cfg = window.OVARY_CONTRIBUTE || {};
   const section = document.getElementById('contribute');
   if (!section || !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY || !window.__ovaryRows) return;
+  document.querySelectorAll('[data-share-link]').forEach(el => el.hidden = false);
 
   const css = document.createElement('style');
   css.textContent = `
@@ -21,6 +22,8 @@
   #contribute .full { grid-column: 1 / -1; }
   #contribute .consent { display: flex; gap: 10px; align-items: flex-start; font-size: .88rem; margin: 16px 0 12px; }
   #contribute .consent input { margin-top: 4px; }
+  #contribute .cempty { background: #fff6f8; border: 1px dashed var(--vbm-maroon, #790033); border-radius: 7px; padding: 10px 12px; font-size: .9rem; margin: 0 0 12px; }
+  #contribute { scroll-margin-top: 16px; }
   #contribute .msg { font-size: .9rem; margin-top: 10px; min-height: 1.3em; }
   #contribute .msg.ok { color: var(--fertile); } #contribute .msg.bad { color: var(--infertile); }
   #contribute details { margin: 10px 0 0; font-size: .85rem; color: var(--muted); }
@@ -58,6 +61,7 @@
     </div>
     <label class="consent"><input type="checkbox" name="consent" required>
       <span>I took these photos or have permission to share them. I agree they can be stored and used by the Vector Biology Methods team to train, test and publish improved versions of this classifier, and that images and the details above (but not my email) may be shared openly with other researchers under a CC BY 4.0 licence.</span></label>
+    <p class="cempty" id="cempty">To share, first add your photos using the box above. They are classified in your browser and then listed here, ready to share.</p>
     <button class="primary" type="submit" id="csubmit">Share <span id="ccount">0</span> image(s)</button>
     <div class="msg" id="cmsg" role="status"></div>
   </form>
@@ -69,7 +73,10 @@
 
   function refresh() {
     const rows = usable();
-    section.hidden = rows.length === 0;
+    section.hidden = false;
+    section.querySelector('#cempty').hidden = rows.length > 0;
+    btn.disabled = rows.length === 0;
+    section.querySelector('details').hidden = rows.length === 0;
     section.querySelector('#ccount').textContent = rows.length;
     const tb = section.querySelector('#clabels'), prev = {};
     tb.querySelectorAll('select').forEach(s => prev[s.dataset.i] = s.value);
@@ -133,6 +140,6 @@
     } catch (err) {
       console.error(err);
       say('Sorry, sharing failed: ' + err.message + '. Please try again later.', 'bad');
-    } finally { btn.disabled = false; }
+    } finally { btn.disabled = usable().length === 0; }
   });
 })();

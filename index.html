@@ -43,6 +43,9 @@
   .tag.infertile { background: var(--infertile); }
   .tag.err { background: var(--muted); }
   .name { word-break: break-all; }
+  .share-cta { display: flex; gap: 12px 20px; align-items: center; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 12px 16px; margin: -8px 0 24px; font-size: .92rem; }
+  .share-cta > div { flex: 1 1 320px; }
+  .share-cta[hidden], [data-share-link][hidden] { display: none; }
   .credits { margin-top: 32px; font-size: .8rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 14px; }
 </style>
 </head>
@@ -55,6 +58,8 @@
     </a>
     <nav>
       <a href="https://vectorbiologymethods.co.uk/">Home</a>
+      <a href="who-tube-power/">WHO tube power calculator</a>
+      <a href="#contribute" data-share-link hidden>Share your images</a>
       <a class="vbm-btn" href="https://vectorbiologymethods.co.uk/contact/">Contact us</a>
     </nav>
   </div>
@@ -66,6 +71,11 @@
   <div class="note">
     <b>Your images stay on your computer.</b> The model runs in your web browser. Nothing is uploaded unless you choose to share photos in the optional section below the results.
     <br><b>Please check results.</b> The model scored 94% on the study's own test images but performed much worse on photos taken under different conditions. It also gives an answer for any image, even one that is not an ovary. Treat it as a screening aid and have an experienced entomologist confirm results, especially for images from a new lab, microscope or camera.
+  </div>
+
+  <div class="share-cta" data-share-link hidden>
+    <div><b>Have ovary photos? Help improve the model.</b> You can choose to share your images and a few details about the mosquitoes (species, strain, origin, exposure) so future versions work better on more labs' photos.</div>
+    <a class="vbm-btn" href="#contribute">Share your images</a>
   </div>
 
   <div class="examples">
