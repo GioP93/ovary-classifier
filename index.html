@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ovary Fertility Classifier</title>
+<style>
+  :root {
+    --bg: #ffffff; --surface: #f6f7f8; --border: #d9dde1; --text: #1d2327; --muted: #5b6670;
+    --accent: #1f6f8b; --accent-ink: #ffffff; --fertile: #1b7f4a; --infertile: #b3261e; --warn-bg: #fff7e0; --warn-border: #e6c36a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .note { background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 8px; padding: 12px 14px; font-size: .92rem; margin-bottom: 20px; }
+  .drop { display: block; border: 2px dashed var(--border); border-radius: 12px; background: var(--surface); padding: 28px 16px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+  .drop.over { border-color: var(--accent); background: #eef6f9; }
+  .drop strong { display: block; font-size: 1.05rem; margin-bottom: 4px; }
+  .drop span { color: var(--muted); font-size: .9rem; }
+  .drop input { display: none; }
+  .status { margin: 14px 0; color: var(--muted); font-size: .92rem; min-height: 1.4em; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 16px; }
+  button { font: inherit; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  .summary { font-size: .95rem; margin-bottom: 10px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { color: var(--muted); font-weight: 600; }
+  td img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; display: block; }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 600; color: #fff; font-size: .85rem; }
+  .tag.fertile { background: var(--fertile); }
+  .tag.infertile { background: var(--infertile); }
+  .tag.err { background: var(--muted); }
+  .name { word-break: break-all; }
+  footer { margin-top: 28px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 14px; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Pyriproxyfen ovary fertility classifier</h1>
+  <p class="sub">Classify colour photos of dissected mosquito ovaries as <b>fertile</b> (Christopher stage V) or <b>infertile</b> (stages I–IV) using the ResNet-50 model from Fowler et al. (2021).</p>
+
+  <div class="note">
+    <b>Your images stay on your computer.</b> The model runs in your web browser and nothing is uploaded.
+    <br><b>Please check results.</b> The model scored 94% on the study's own test images but performed much worse on photos taken under different conditions. It also gives an answer for any image, even one that is not an ovary. Treat it as a screening aid and have an experienced entomologist confirm results, especially for images from a new lab, microscope or camera.
+  </div>
+
+  <label class="drop" id="drop">
+    <strong>Drop ovary photos here or click to choose</strong>
+    <span>JPEG or PNG, one or many at once</span>
+    <input type="file" id="files" accept="image/*" multiple>
+  </label>
+
+  <div class="status" id="status">Loading model (about 46 MB, first visit only)…</div>
+
+  <div class="bar">
+    <button class="primary" id="csv" disabled>Download results (CSV)</button>
+    <button id="clear" disabled>Clear</button>
+  </div>
+  <div class="summary" id="summary"></div>
+  <div class="table-wrap">
+    <table id="results" hidden>
+      <thead><tr><th></th><th>File</th><th>Result</th><th>Fertile probability</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <footer>
+    Model and method: Fowler MT, Lees RS, Fagbohoun J, Matowo NS, Ngufor C, Protopopoff N, Spiers A.
+    The Automatic Classification of Pyriproxyfen-Affected Mosquito Ovaries. <i>Insects</i> 2021, 12, 1134.
+    <a href="https://doi.org/10.3390/insects12121134" target="_blank" rel="noopener">doi:10.3390/insects12121134</a>.
+    Developed at the Department of Vector Biology, Liverpool School of Tropical Medicine.
+    Original code and weights: <a href="https://gitlab.com/MTFowler/lstm_ovaryclassify" target="_blank" rel="noopener">gitlab.com/MTFowler/lstm_ovaryclassify</a>.
+    Runs with <a href="https://www.tensorflow.org/js" target="_blank" rel="noopener">TensorFlow.js</a>.
+  </footer>
+</div>
+
+<script src="tf.min.js"></script>
+<script>
+(function () {
+  const MODEL_URL = 'model/model.json';
+  const SIZE = 224;
+  const $ = (id) => document.getElementById(id);
+  const statusEl = $('status'), tbody = document.querySelector('#results tbody');
+  let model = null, rows = [], queue = Promise.resolve();
+
+  function setStatus(t) { statusEl.textContent = t; }
+
+  async function loadModel() {
+    try {
+      try { await tf.setBackend('webgl'); } catch (e) { await tf.setBackend('cpu'); }
+      await tf.ready();
+      model = await tf.loadGraphModel(MODEL_URL, {
+        onProgress: (f) => setStatus('Loading model… ' + Math.round(f * 100) + '%')
+      });
+      tf.tidy(() => model.predict(tf.zeros([1, SIZE, SIZE, 3])));  // warm up
+      setStatus('Model ready. Add photos to classify them.');
+    } catch (e) {
+      console.error(e);
+      setStatus('The model could not be loaded. Please refresh the page or try another browser.');
+    }
+  }
+
+  // Match the original Python pipeline: cv2.imread (BGR, 0-255) then cv2.resize to 224x224 (bilinear).
+  async function classify(file) {
+    const bmp = await createImageBitmap(file);
+    const canvas = document.createElement('canvas');
+    canvas.width = bmp.width; canvas.height = bmp.height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(bmp, 0, 0);
+    bmp.close && bmp.close();
+    const probs = tf.tidy(() => {
+      let x = tf.browser.fromPixels(canvas, 3).toFloat();
+      x = tf.image.resizeBilinear(x, [SIZE, SIZE], false, true);
+      x = tf.reverse(x, -1);                 // RGB -> BGR
+      return model.predict(x.expandDims(0));
+    });
+    const p = await probs.data();
+    probs.dispose();
+    return p[1];                               // class 1 = fertile
+  }
+
+  function addRow(file, pFertile, error) {
+    const tr = document.createElement('tr');
+    const url = URL.createObjectURL(file);
+    const label = error ? 'Error' : (pFertile >= 0.5 ? 'Fertile' : 'Infertile');
+    const cls = error ? 'err' : label.toLowerCase();
+    tr.innerHTML = '<td><img alt=""></td><td class="name"></td><td><span class="tag ' + cls + '"></span></td><td></td>';
+    tr.querySelector('img').src = url;
+    tr.querySelector('.name').textContent = file.name;
+    tr.querySelector('.tag').textContent = label;
+    tr.cells[3].textContent = error ? 'Could not read image' : (pFertile * 100).toFixed(1) + '%';
+    tbody.appendChild(tr);
+    rows.push({ file: file.name, result: label, p: error ? '' : pFertile.toFixed(4) });
+    $('results').hidden = false;
+    $('csv').disabled = $('clear').disabled = false;
+    const f = rows.filter(r => r.result === 'Fertile').length, i = rows.filter(r => r.result === 'Infertile').length;
+    $('summary').textContent = rows.length + ' image(s): ' + f + ' fertile, ' + i + ' infertile' +
+      (f + i ? ' (' + (100 * f / (f + i)).toFixed(1) + '% fertile)' : '') + '.';
+  }
+
+  function handle(files) {
+    const list = Array.from(files).filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|bmp|gif|webp|tiff?)$/i.test(f.name));
+    if (!list.length) return;
+    queue = queue.then(async () => {
+      if (!model) { setStatus('Please wait for the model to finish loading, then add the photos again.'); return; }
+      for (let k = 0; k < list.length; k++) {
+        setStatus('Classifying ' + (k + 1) + ' of ' + list.length + '…');
+        try { addRow(list[k], await classify(list[k])); }
+        catch (e) { console.error(e); addRow(list[k], 0, true); }
+        await tf.nextFrame();
+      }
+      setStatus('Done. Add more photos or download the results.');
+    });
+  }
+
+  const drop = $('drop');
+  $('files').addEventListener('change', (e) => { handle(e.target.files); e.target.value = ''; });
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => handle(e.dataTransfer.files));
+
+  $('csv').addEventListener('click', () => {
+    const esc = (s) => '"' + String(s).replace(/"/g, '""') + '"';
+    const csv = 'file,result,fertile_probability\n' + rows.map(r => [esc(r.file), r.result, r.p].join(',')).join('\n') + '\n';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'ovary_classification_results.csv';
+    a.click();
+  });
+  $('clear').addEventListener('click', () => {
+    rows = []; tbody.innerHTML = ''; $('results').hidden = true; $('summary').textContent = '';
+    $('csv').disabled = $('clear').disabled = true;
+  });
+
+  window.__ovaryClassify = classify;   // used for automated checks
+  loadModel();
+})();
+</script>
+</body>
+</html>
