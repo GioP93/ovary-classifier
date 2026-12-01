@@ -35,3 +35,9 @@ Unlike the v1.7 "SD_test" script, which fixes mortality at 90% vs 92%, users cho
 | 50% → 65% | 6 × 2 | 0.20 / 0.50 | 47.9% | 47.7% |
 
 All differences are within simulation error (about ±0.9 percentage points for 3,000 R simulations).
+
+## Licence
+
+Frank Mechan's original code is released under the GNU General Public License v3.0 (GPL-3.0-only), as stated in Mechan *et al.* (2024), *Gates Open Research* 8:96, https://doi.org/10.12688/gatesopenres.16123.1. Because this calculator (`who-tube-power/`, including `simple/`) is a port of that code, it is released under GPL-3.0-only too: https://www.gnu.org/licenses/gpl-3.0.html
+
+Frank's original Shiny app is at https://fmechan1.shinyapps.io/who_power_designapp/
