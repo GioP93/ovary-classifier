@@ -20,6 +20,13 @@
   .drop strong { display: block; font-size: 1.05rem; margin-bottom: 4px; }
   .drop span { color: var(--muted); font-size: .9rem; }
   .drop input { display: none; }
+  .examples { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; margin: 0 0 20px; }
+  .examples h2 { flex-basis: 100%; font-size: 1rem; margin: 0; }
+  .examples p { flex-basis: 100%; margin: -8px 0 0; color: var(--muted); font-size: .88rem; }
+  .ex { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 8px; width: 200px; max-width: calc(50% - 7px); text-align: left; }
+  .ex img { width: 100%; aspect-ratio: 232 / 193; object-fit: cover; border-radius: 6px; display: block; margin-bottom: 6px; }
+  .ex b { display: block; font-size: .92rem; }
+  .ex span { font-size: .82rem; color: var(--muted); }
   .status { margin: 14px 0; color: var(--muted); font-size: .92rem; min-height: 1.4em; }
   .bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 16px; }
   button { font: inherit; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
@@ -50,6 +57,19 @@
     <br><b>Please check results.</b> The model scored 94% on the study's own test images but performed much worse on photos taken under different conditions. It also gives an answer for any image, even one that is not an ovary. Treat it as a screening aid and have an experienced entomologist confirm results, especially for images from a new lab, microscope or camera.
   </div>
 
+  <div class="examples">
+    <h2>What the model expects</h2>
+    <p>Photos of dissected ovaries under a stereo microscope, like these. Click one to try it.</p>
+    <button class="ex" type="button" data-src="examples/fertile-example.jpg" data-name="example-fertile.jpg">
+      <img src="examples/fertile-example.jpg" alt="Fertile ovary: elongated, boat-shaped eggs (Christopher stage V)">
+      <b>Fertile</b><span>Elongated, boat-shaped eggs with floats (stage V)</span>
+    </button>
+    <button class="ex" type="button" data-src="examples/infertile-example.jpg" data-name="example-infertile.jpg">
+      <img src="examples/infertile-example.jpg" alt="Infertile ovary: small, rounded, undeveloped eggs (stages I to IV)">
+      <b>Infertile</b><span>Rounder, undeveloped eggs (stages I–IV)</span>
+    </button>
+  </div>
+
   <label class="drop" id="drop">
     <strong>Drop ovary photos here or click to choose</strong>
     <span>JPEG or PNG, one or many at once</span>
@@ -76,6 +96,7 @@
     <a href="https://doi.org/10.3390/insects12121134" target="_blank" rel="noopener">doi:10.3390/insects12121134</a>.
     Developed at the Department of Vector Biology, Liverpool School of Tropical Medicine.
     Original code and weights: <a href="https://gitlab.com/MTFowler/lstm_ovaryclassify" target="_blank" rel="noopener">gitlab.com/MTFowler/lstm_ovaryclassify</a>.
+    Example images from Figure 2B of the paper, used under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.
     Runs with <a href="https://www.tensorflow.org/js" target="_blank" rel="noopener">TensorFlow.js</a>.
   </footer>
 </div>
@@ -177,6 +198,13 @@
     rows = []; tbody.innerHTML = ''; $('results').hidden = true; $('summary').textContent = '';
     $('csv').disabled = $('clear').disabled = true;
   });
+
+  document.querySelectorAll('.ex').forEach(btn => btn.addEventListener('click', async () => {
+    try {
+      const blob = await (await fetch(btn.dataset.src)).blob();
+      handle([new File([blob], btn.dataset.name, { type: blob.type || 'image/jpeg' })]);
+    } catch (e) { console.error(e); setStatus('Could not load the example image.'); }
+  }));
 
   window.__ovaryClassify = classify;   // used for automated checks
   loadModel();
