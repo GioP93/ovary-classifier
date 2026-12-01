@@ -53,7 +53,7 @@
   <p class="sub">Classify colour photos of dissected mosquito ovaries as <b>fertile</b> (Christopher stage V) or <b>infertile</b> (stages I–IV) using the ResNet-50 model from Fowler et al. (2021).</p>
 
   <div class="note">
-    <b>Your images stay on your computer.</b> The model runs in your web browser and nothing is uploaded.
+    <b>Your images stay on your computer.</b> The model runs in your web browser. Nothing is uploaded unless you choose to share photos in the optional section below the results.
     <br><b>Please check results.</b> The model scored 94% on the study's own test images but performed much worse on photos taken under different conditions. It also gives an answer for any image, even one that is not an ovary. Treat it as a screening aid and have an experienced entomologist confirm results, especially for images from a new lab, microscope or camera.
   </div>
 
@@ -90,6 +90,8 @@
     </table>
   </div>
 
+  <section id="contribute" hidden></section>
+
   <footer>
     Model and method: Fowler MT, Lees RS, Fagbohoun J, Matowo NS, Ngufor C, Protopopoff N, Spiers A.
     The Automatic Classification of Pyriproxyfen-Affected Mosquito Ovaries. <i>Insects</i> 2021, 12, 1134.
@@ -102,6 +104,8 @@
 </div>
 
 <script src="tf.min.js"></script>
+<script src="contribute-config.js"></script>
+<script src="contribute.js" defer></script>
 <script>
 (function () {
   const MODEL_URL = 'model/model.json';
@@ -157,7 +161,8 @@
     tr.querySelector('.tag').textContent = label;
     tr.cells[3].textContent = error ? 'Could not read image' : (pFertile * 100).toFixed(1) + '%';
     tbody.appendChild(tr);
-    rows.push({ file: file.name, result: label, p: error ? '' : pFertile.toFixed(4) });
+    rows.push({ file: file.name, result: label, p: error ? '' : pFertile.toFixed(4), blob: error ? null : file });
+    document.dispatchEvent(new CustomEvent('ovary:results'));
     $('results').hidden = false;
     $('csv').disabled = $('clear').disabled = false;
     const f = rows.filter(r => r.result === 'Fertile').length, i = rows.filter(r => r.result === 'Infertile').length;
@@ -195,7 +200,7 @@
     a.click();
   });
   $('clear').addEventListener('click', () => {
-    rows = []; tbody.innerHTML = ''; $('results').hidden = true; $('summary').textContent = '';
+    rows = []; tbody.innerHTML = ''; document.dispatchEvent(new CustomEvent('ovary:results')); $('results').hidden = true; $('summary').textContent = '';
     $('csv').disabled = $('clear').disabled = true;
   });
 
@@ -206,7 +211,8 @@
     } catch (e) { console.error(e); setStatus('Could not load the example image.'); }
   }));
 
-  window.__ovaryClassify = classify;   // used for automated checks
+  window.__ovaryClassify = classify;
+  window.__ovaryRows = () => rows;   // used for automated checks
   loadModel();
 })();
 </script>
