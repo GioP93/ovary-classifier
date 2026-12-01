@@ -43,7 +43,7 @@ a:hover { color: var(--vbm-red); }
 
 /* Buttons */
 .vbm-btn, button.primary { display: inline-block; background: var(--vbm-red); color: #fff; border: 1px solid var(--vbm-red);
-  border-radius: 7px; padding: 8px 24px 7px; font: 500 15px/1.4 Montserrat, system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+  border-radius: 7px; padding: 8px 24px 7px; font: 500 15px/1.4 Montserrat, system-ui, sans-serif; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .vbm-btn:hover, button.primary:hover:not(:disabled) { background: var(--vbm-red-dark); border-color: var(--vbm-red-dark); color: #fff; }
 
 /* Main column */
