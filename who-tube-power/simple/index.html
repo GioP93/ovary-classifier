@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WHO Tube Power Calculator (Simple)</title>
+<meta name="description" content="Estimate the statistical power of a WHO tube bioassay design by simulation. Based on the I2I / LSTM calculator by Frank Mechan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../assets/vbm-theme.css">
+<style>
+  :root { --grid: #e9e4d6; --ref: #8a6d1d; --chart: var(--vbm-maroon); --note-bg: #ffffff; --note-border: var(--vbm-sand); }
+  .vbm-main { max-width: 960px; }
+  h1 { font-size: 1.75rem; margin: 0 0 6px; }
+  h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 20px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0; }
+  fieldset { border: 0; padding: 0; margin: 0 0 14px; }
+  legend { font-weight: 600; font-size: .9rem; margin-bottom: 6px; padding: 0; }
+  label { display: block; font-size: .88rem; color: var(--muted); margin: 8px 0 2px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  input, select { width: 100%; font: inherit; color: var(--text); background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
+  input:focus, select:focus, button:focus-visible { outline: 2px solid var(--vbm-maroon); outline-offset: 1px; }
+  .hint { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+  button { font: inherit; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); border-radius: 8px; padding: 9px 14px; cursor: pointer; width: 100%; font-weight: 600; }
+  button:disabled { opacity: .6; cursor: default; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 480px) { .stats { grid-template-columns: minmax(0, 1fr); } }
+  .stat { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .stat .k { font-size: .8rem; color: var(--muted); }
+  .stat .v { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .v.small { font-size: 1.05rem; padding-top: 6px; }
+  .status { font-size: .88rem; color: var(--muted); min-height: 1.4em; margin: 6px 0; }
+  .chart-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+  .chart-head select { width: auto; }
+  .chart { position: relative; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { fill: var(--muted); font-size: 12px; }
+  .tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: .82rem; box-shadow: 0 2px 8px rgba(0,0,0,.12); white-space: nowrap; display: none; }
+  details { margin-top: 10px; font-size: .9rem; }
+  summary { cursor: pointer; color: var(--vbm-maroon); }
+  table { border-collapse: collapse; width: 100%; font-size: .88rem; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--border); }
+  .note { background: var(--note-bg); border: 1px solid var(--note-border); border-radius: 10px; padding: 12px 14px; font-size: .9rem; margin-top: 20px; }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin: 0; }
+  .i2i-brand { display: block; padding-left: 16px; border-left: 1px solid var(--vbm-sand); }
+  .i2i-brand img { display: block; height: 54px; width: auto; }
+  .vbm-header nav a.vbm-btn { white-space: nowrap; }
+  @media (max-width: 560px) { .i2i-brand { padding-left: 10px; } .i2i-brand img { height: 42px; } .vbm-header-inner { gap: 10px; } }
+  .credit { margin-top: 24px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 14px; }
+</style>
+</head>
+<body>
+<header class="vbm-header">
+  <div class="vbm-header-inner">
+    <a class="vbm-brand" href="https://vectorbiologymethods.co.uk/">
+      <img src="https://vectorbiologymethods.co.uk/wp-content/uploads/2022/05/good-labratory-practice-1.svg" alt="">
+      <span>Vector Biology<br>Methods</span>
+    </a>
+    <a class="i2i-brand" href="https://innovationtoimpact.org/" target="_blank" rel="noopener" title="Innovation to Impact (I2I)">
+      <img src="../../assets/i2i-logo.svg" alt="Innovation to Impact (I2I) logo">
+    </a>
+    <nav>
+      <a href="https://vectorbiologymethods.co.uk/">Home</a>
+      <a href="../">Full calculator</a>
+      <a href="../../">Ovary fertility classifier</a>
+      <a class="vbm-btn" href="https://vectorbiologymethods.co.uk/contact/">Contact us</a>
+    </nav>
+  </div>
+</header>
+<main class="vbm-main">
+  <h1>WHO tube bioassay power calculator: simple version</h1>
+  <p class="sub">An Innovation to Impact (I2I) tool. Estimate how likely a WHO tube test design is to detect a given difference in mortality between two groups, allowing for tube-to-tube and day-to-day variation.</p>
+  <p class="sub" style="margin-top:-12px">This simple version offers only the settings covered by Frank Mechan's original analysis: 25 mosquitoes per tube, 4 to 10 tubes per group, 1 to 5 testing days and the reference range of variability. For other designs, use the <a href="../">full calculator</a>.</p>
+
+  <div class="grid">
+    <form class="card" id="form" autocomplete="off">
+      <fieldset>
+        <legend>Mortality to detect</legend>
+        <label for="control">Group A mortality</label>
+        <select id="control"><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90" selected>90%</option><option value="95">95%</option></select>
+        <label for="diff">Difference to detect (group B higher)</label>
+        <select id="diff"><option value="2.5">2.5 percentage points</option><option value="5" selected>5 percentage points</option><option value="7.5">7.5 percentage points</option><option value="10">10 percentage points</option><option value="12.5">12.5 percentage points</option><option value="15">15 percentage points</option></select>
+      </fieldset>
+      <fieldset>
+        <legend>Design</legend>
+        <div class="row2">
+          <div><label for="tubes">Tubes per group</label><select id="tubes"><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></div>
+          <div><label for="days">Testing days</label><select id="days"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
+        </div>
+        <div class="hint">25 mosquitoes per tube.</div>
+      </fieldset>
+      <fieldset>
+        <legend>Variability (logit scale)</legend>
+        <div class="row2">
+          <div><label for="within">Within-day SD</label><select id="within"><option value="0.15">0.15</option><option value="0.20" selected>0.20</option><option value="0.25">0.25</option><option value="0.30">0.30</option></select></div>
+          <div><label for="between">Between-day SD</label><select id="between"><option value="0.40">0.40</option><option value="0.50">0.50</option><option value="0.60">0.60</option><option value="0.70">0.70</option><option value="0.80" selected>0.80</option></select></div>
+        </div>
+      </fieldset>
+      <input type="hidden" id="mosq" value="25"><input type="hidden" id="nsims" value="2000"><input type="hidden" id="alpha" value="0.05">
+      <button type="submit" id="run">Calculate power</button>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </form>
+
+    <section class="card" aria-labelledby="res-h">
+      <h2 id="res-h">Results</h2>
+      <div class="stats">
+        <div class="stat"><div class="k">Power</div><div class="v" id="power">–</div></div>
+        <div class="stat"><div class="k">Mean estimated difference</div><div class="v" id="meandiff">–</div></div>
+        <div class="stat"><div class="k">Tubes per group on each day</div><div class="v small" id="alloc">–</div></div>
+      </div>
+
+      <div class="chart-head">
+        <h2 id="chart-title" style="margin:0;font-size:1rem">Power by number of tubes per group</h2>
+        <label style="margin:0">Curve over
+          <select id="xaxis" aria-label="Curve over">
+            <option value="tubes" selected>tubes per group</option>
+            <option value="days">testing days</option>
+            <option value="diff">group B mortality</option>
+          </select>
+        </label>
+      </div>
+      <div class="chart" id="chart"><svg id="svg" viewBox="0 0 560 300" role="img" aria-labelledby="chart-title"></svg><div class="tip" id="tip"></div></div>
+      <details><summary>Show as table</summary><table id="tbl"><thead><tr><th id="tbl-x">Tubes per group</th><th>Power</th></tr></thead><tbody></tbody></table></details>
+    </section>
+  </div>
+
+  <div class="note">
+    <p><b>How it works.</b> Each simulated experiment puts the chosen number of tubes in each group, spread as evenly as possible over the testing days. Mortality in each tube varies randomly on the logit scale with a day effect (between-day SD) and a tube effect (within-day SD). Dead mosquitoes are then drawn from a binomial distribution. A quasibinomial GLM tests for a difference between the groups. <b>Power</b> is the share of simulated experiments where that test is significant. A design is usually considered adequately powered at 80% or more.</p>
+    <p><b>Results vary slightly between runs</b> because they come from random simulation (2,000 simulated experiments for each point).</p>
+    <p>The tube effect is shared by each pair of group A and group B tubes run together, and pairs are kept on the same day, as in the original script.</p>
+  </div>
+
+  <div class="credit">
+    Method and original R code: Frank Mechan, <a href="https://innovationtoimpact.org/" target="_blank" rel="noopener">Innovation to Impact (I2I)</a>, Liverpool School of Tropical Medicine.
+    Source and example data: <a href="https://github.com/i2i-Data-Repository/WHO-Tube-Bioassay" target="_blank" rel="noopener">github.com/i2i-Data-Repository/WHO-Tube-Bioassay</a>.
+    This page is a JavaScript version of that script (v1.7) and was checked against the R code.
+  </div>
+</main>
+<footer class="vbm-footer">
+  <div class="vbm-footer-inner">
+    <p>Our work is supported by IVCC – through funding from the Gates Foundation and UK International Development – and by the European Union. The Vector Biology Methods group is hosted at the Liverpool School of Tropical Medicine.</p>
+    <p style="text-align:right">© 2026 Vector Biology Methods<br><a href="https://vectorbiologymethods.co.uk/">vectorbiologymethods.co.uk</a></p>
+  </div>
+</footer>
+
+<script src="../powercalc.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const svg = $('svg'), tip = $('tip'), NS = 'http://www.w3.org/2000/svg';
+  let W = 560, H = 300; const M = { l: 48, r: 16, t: 14, b: 40 };
+  let busy = false, lastCurve = null, lastMain = null;
+
+  function read() {
+    const num = (id) => parseFloat($(id).value);
+    const o = {
+      control: num('control') / 100, treatment: Math.min(99, num('control') + num('diff')) / 100,
+      tubes: Math.round(num('tubes')), days: Math.round(num('days')), mosquitoes: Math.round(num('mosq')),
+      withinSD: num('within'), betweenSD: num('between'), nsims: parseInt($('nsims').value, 10), alpha: parseFloat($('alpha').value)
+    };
+    const bad = [];
+    if (!(o.control > 0 && o.control < 1) || !(o.treatment > 0 && o.treatment < 1)) bad.push('mortality must be between 1% and 99%');
+    if (!(o.tubes >= 2 && o.tubes <= 20)) bad.push('tubes per group must be 2 to 20');
+    if (!(o.days >= 1 && o.days <= 7)) bad.push('testing days must be 1 to 7');
+    if (o.days > o.tubes) bad.push('testing days cannot exceed tubes per group');
+    if (o.treatment >= 0.99) bad.push('group A mortality plus the difference must be below 99%');
+    if (!(o.mosquitoes >= 5 && o.mosquitoes <= 50)) bad.push('mosquitoes per tube must be 5 to 50');
+    if (!(o.withinSD >= 0) || !(o.betweenSD >= 0)) bad.push('SDs must be zero or more');
+    return { o: o, bad: bad };
+  }
+
+  const pct = (x, d) => (x * 100).toFixed(d == null ? 0 : d) + '%';
+  const nextFrame = () => new Promise((r) => setTimeout(r, 0));
+
+  function curvePoints(o, mode) {
+    if (mode === 'tubes') {
+      const pts = []; for (let t = Math.max(4, o.days); t <= 10; t++) pts.push({ x: t, opts: Object.assign({}, o, { tubes: t }) });
+      return { pts: pts, xlab: 'Tubes per group', fmt: (x) => String(x) };
+    }
+    if (mode === 'days') {
+      const pts = []; for (let d = 1; d <= Math.min(5, o.tubes); d++) pts.push({ x: d, opts: Object.assign({}, o, { days: d }) });
+      return { pts: pts, xlab: 'Testing days', fmt: (x) => String(x) };
+    }
+    const c0 = Math.round(o.control * 1000) / 10, pts = [];
+    for (let m = c0 + 2.5; m <= 98.5; m += 2.5) pts.push({ x: Math.round(m * 10) / 10, opts: Object.assign({}, o, { treatment: m / 100 }) });
+    return { pts: pts, xlab: 'Group B mortality (%), group A fixed at ' + pct(o.control, 1).replace('.0%', '%'), fmt: (x) => x + '%' };
+  }
+
+  async function run() {
+    if (busy) return;
+    const r = read();
+    if (r.bad.length) { $('status').textContent = 'Please check: ' + r.bad.join('; ') + '.'; return; }
+    busy = true; $('run').disabled = true;
+    const o = r.o, t0 = performance.now();
+    $('status').textContent = 'Simulating…'; await nextFrame();
+    const main = WHOTubePower.simulate(o);
+    lastMain = { key: JSON.stringify(o), power: main.power };
+    $('power').textContent = pct(main.power);
+    $('meandiff').textContent = (main.meanDiff >= 0 ? '+' : '') + (main.meanDiff * 100).toFixed(1) + ' pts';
+    $('alloc').textContent = main.tubesPerDay.join(' + ');
+    await drawCurve(o, $('xaxis').value, main.power);
+    $('status').textContent = 'Done in ' + ((performance.now() - t0) / 1000).toFixed(1) + ' s (' + o.nsims.toLocaleString() + ' simulations per point).';
+    busy = false; $('run').disabled = false;
+  }
+
+  async function drawCurve(o, mode, currentPower) {
+    const c = curvePoints(o, mode);
+    const titles = { tubes: 'Power by number of tubes per group', days: 'Power by number of testing days', diff: 'Power by group B mortality' };
+    $('chart-title').textContent = titles[mode];
+    const current = mode === 'tubes' ? o.tubes : mode === 'days' ? o.days : Math.round(o.treatment * 1000) / 10;
+    if (currentPower == null) currentPower = WHOTubePower.simulate(o).power;
+    for (let i = 0; i < c.pts.length; i++) {
+      $('status').textContent = 'Building curve… ' + (i + 1) + ' of ' + c.pts.length; await nextFrame();
+      c.pts[i].y = c.pts[i].x === current ? currentPower : WHOTubePower.simulate(c.pts[i].opts).power;
+    }
+    lastCurve = { c: c, current: current };
+    render();
+  }
+
+  function el(name, attrs, parent) { const e = document.createElementNS(NS, name); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
+
+  function render() {
+    if (!lastCurve) return;
+    const c = lastCurve.c, pts = c.pts, cs = getComputedStyle(document.documentElement);
+    const col = (v) => cs.getPropertyValue(v).trim();
+    W = Math.max(300, Math.round(svg.parentNode.clientWidth || 560)); H = Math.round(Math.min(320, Math.max(240, W * 0.55)));
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.innerHTML = '';
+    const x0 = pts[0].x, x1 = pts[pts.length - 1].x;
+    const sx = (x) => M.l + (x1 === x0 ? 0.5 : (x - x0) / (x1 - x0)) * (W - M.l - M.r);
+    const sy = (y) => H - M.b - y * (H - M.t - M.b);
+    [0, 0.2, 0.4, 0.6, 0.8, 1].forEach((g) => {
+      el('line', { x1: M.l, x2: W - M.r, y1: sy(g), y2: sy(g), stroke: col('--grid'), 'stroke-width': 1 });
+      const t = el('text', { x: M.l - 8, y: sy(g) + 4, 'text-anchor': 'end' }); t.textContent = (g * 100) + '%';
+    });
+    el('line', { x1: M.l, x2: W - M.r, y1: sy(0.8), y2: sy(0.8), stroke: col('--ref'), 'stroke-width': 1.5, 'stroke-dasharray': '5 4' });
+    const rl = el('text', { x: W - M.r, y: sy(0.8) - 6, 'text-anchor': 'end' }); rl.textContent = '80% power'; rl.style.fill = col('--ref');
+    const every = Math.ceil(pts.length / 10);
+    pts.forEach((p, i) => { if (i % every === 0 || i === pts.length - 1) { const t = el('text', { x: sx(p.x), y: H - M.b + 18, 'text-anchor': 'middle' }); t.textContent = c.fmt(p.x); } });
+    const xl = el('text', { x: (M.l + W - M.r) / 2, y: H - 4, 'text-anchor': 'middle' }); xl.textContent = c.xlab;
+    el('path', { d: pts.map((p, i) => (i ? 'L' : 'M') + sx(p.x).toFixed(1) + ' ' + sy(p.y).toFixed(1)).join(' '), fill: 'none', stroke: col('--chart'), 'stroke-width': 2, 'stroke-linejoin': 'round' });
+    pts.forEach((p) => {
+      const cur = p.x === lastCurve.current;
+      el('circle', { cx: sx(p.x), cy: sy(p.y), r: cur ? 6 : 4, fill: cur ? col('--chart') : col('--surface'), stroke: col('--chart'), 'stroke-width': 2 });
+      if (cur) { const ax = sx(p.x), anc = ax < M.l + 20 ? 'start' : ax > W - M.r - 20 ? 'end' : 'middle'; const t = el('text', { x: anc === 'start' ? ax - 4 : anc === 'end' ? ax + 4 : ax, y: sy(p.y) - 12, 'text-anchor': anc }); t.textContent = pct(p.y); t.style.fill = col('--text'); t.style.fontWeight = '600'; }
+      const hit = el('rect', { x: sx(p.x) - 14, y: M.t, width: 28, height: H - M.t - M.b, fill: 'transparent' });
+      const show = () => {
+        const box = svg.getBoundingClientRect(), k = box.width / W;
+        tip.innerHTML = '<b>' + c.xlab.split(' (')[0].split(',')[0] + ':</b> ' + c.fmt(p.x) + '<br><b>Power:</b> ' + pct(p.y);
+        tip.style.display = 'block';
+        const left = Math.min(Math.max(sx(p.x) * k - tip.offsetWidth / 2, 0), box.width - tip.offsetWidth);
+        tip.style.left = left + 'px'; tip.style.top = Math.max(sy(p.y) * k - tip.offsetHeight - 12, 0) + 'px';
+      };
+      hit.addEventListener('mouseenter', show); hit.addEventListener('touchstart', show, { passive: true });
+      hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+    });
+    $('tbl-x').textContent = c.xlab.split(',')[0];
+    $('tbl').querySelector('tbody').innerHTML = pts.map((p) => '<tr><td>' + c.fmt(p.x) + '</td><td>' + pct(p.y) + '</td></tr>').join('');
+  }
+
+  $('form').addEventListener('submit', (e) => { e.preventDefault(); run(); });
+  $('xaxis').addEventListener('change', async () => {
+    const r = read(); if (r.bad.length || busy) return;
+    busy = true; $('run').disabled = true; const t0 = performance.now();
+    await drawCurve(r.o, $('xaxis').value, lastMain && lastMain.key === JSON.stringify(r.o) ? lastMain.power : null);
+    $('status').textContent = 'Done in ' + ((performance.now() - t0) / 1000).toFixed(1) + ' s.';
+    busy = false; $('run').disabled = false;
+  });
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+  run();
+})();
+</script>
+</body>
+</html>

@@ -48,7 +48,8 @@
   .note p { margin: 0 0 8px; } .note p:last-child { margin: 0; }
   .i2i-brand { display: block; padding-left: 16px; border-left: 1px solid var(--vbm-sand); }
   .i2i-brand img { display: block; height: 54px; width: auto; }
-  @media (max-width: 560px) { .i2i-brand { padding-left: 10px; } .i2i-brand img { height: 42px; } }
+  .vbm-header nav a.vbm-btn { white-space: nowrap; }
+  @media (max-width: 560px) { .i2i-brand { padding-left: 10px; } .i2i-brand img { height: 42px; } .vbm-header-inner { gap: 10px; } }
   .credit { margin-top: 24px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 14px; }
 </style>
 </head>
@@ -71,7 +72,7 @@
 </header>
 <main class="vbm-main">
   <h1>WHO tube bioassay power calculator</h1>
-  <p class="sub">An Innovation to Impact (I2I) tool. Estimate how likely a WHO tube test design is to detect a given difference in mortality between two groups, allowing for tube-to-tube and day-to-day variation. Results come from simulating the experiment many times in your browser.</p>
+  <p class="sub">An Innovation to Impact (I2I) tool. Estimate how likely a WHO tube test design is to detect a given difference in mortality between two groups, allowing for tube-to-tube and day-to-day variation. Results come from simulating the experiment many times in your browser. Prefer fewer choices? Try the <a href="simple/">simple version</a>, which uses the settings from the original analysis.</p>
 
   <div class="grid">
     <form class="card" id="form" autocomplete="off">
@@ -254,7 +255,7 @@
     pts.forEach((p) => {
       const cur = p.x === lastCurve.current;
       el('circle', { cx: sx(p.x), cy: sy(p.y), r: cur ? 6 : 4, fill: cur ? col('--chart') : col('--surface'), stroke: col('--chart'), 'stroke-width': 2 });
-      if (cur) { const t = el('text', { x: sx(p.x), y: sy(p.y) - 12, 'text-anchor': 'middle' }); t.textContent = pct(p.y); t.style.fill = col('--text'); t.style.fontWeight = '600'; }
+      if (cur) { const ax = sx(p.x), anc = ax < M.l + 20 ? 'start' : ax > W - M.r - 20 ? 'end' : 'middle'; const t = el('text', { x: anc === 'start' ? ax - 4 : anc === 'end' ? ax + 4 : ax, y: sy(p.y) - 12, 'text-anchor': anc }); t.textContent = pct(p.y); t.style.fill = col('--text'); t.style.fontWeight = '600'; }
       const hit = el('rect', { x: sx(p.x) - 14, y: M.t, width: 28, height: H - M.t - M.b, fill: 'transparent' });
       const show = () => {
         const box = svg.getBoundingClientRect(), k = box.width / W;
